@@ -1,0 +1,28 @@
+{
+  "name": "panel-flow-comic-reader",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@oddbird/popover-polyfill": "^0.5.0",
+    "@supabase/supabase-js": "^2.120.0",
+    "dompurify": "^3.2.4",
+    "fflate": "^0.8.2",
+    "invokers-polyfill": "^0.5.4"
+  },
+  "devDependencies": {
+    "@types/dompurify": "^3.2.0",
+    "jsdom": "^26.1.0",
+    "supabase": "^3.5.0",
+    "typescript": "^5.8.2",
+    "vite": "^6.2.2",
+    "vitest": "^3.0.9"
+  }
+}
