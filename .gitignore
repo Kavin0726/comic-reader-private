@@ -1,0 +1,11 @@
+.env
+.env.local
+client_secret_*.json
+node_modules/
+dist/
+__pycache__/
+ml/checkpoints/
+supabase/.temp/
+storage/
+*.exe
+*.zip

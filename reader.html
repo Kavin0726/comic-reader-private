@@ -1,0 +1,552 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="dark light" />
+    <script>
+      try {
+        var savedScheme = localStorage.getItem('color-scheme');
+        if (savedScheme === 'light' || savedScheme === 'dark') {
+          document.querySelector('meta[name="color-scheme"]').content = savedScheme;
+        }
+      } catch (e) {}
+    </script>
+    <title>PANEL FLOW — Off-The-Grid Comic, Manga &amp; Manhua Reader</title>
+    <link rel="stylesheet" href="/src/styles/main.css" />
+  </head>
+  <body>
+    <header class="zine-topbar" aria-label="Primary navigation">
+      <div class="topbar-cluster">
+        <button
+          type="button"
+          class="ink-btn brand-tag"
+          data-route="home"
+          aria-label="Panel Flow Home"
+        >
+          <span class="brand-stamp" aria-hidden="true">PF</span>
+          <span class="brand-word">PANEL FLOW</span>
+        </button>
+        <button
+          type="button"
+          class="ink-btn"
+          command="show-modal"
+          commandfor="profile-dialog"
+          id="btn-open-profile"
+        >
+          <span class="avatar-stamp" id="nav-avatar">LR</span>
+          <span id="nav-username">PROFILE</span>
+        </button>
+      </div>
+
+      <nav class="zine-nav" aria-label="Sections">
+        <button type="button" class="nav-tab is-active" data-route="home">HOME</button>
+        <button type="button" class="nav-tab" data-route="library">CATALOG</button>
+        <button type="button" class="nav-tab" data-route="reader">READER</button>
+        <button type="button" class="nav-tab" data-route="studio">CRAFT STUDIO</button>
+        <button type="button" class="nav-tab" data-route="updates">ML &amp; LOGS</button>
+      </nav>
+
+      <div class="topbar-cluster">
+        <button
+          type="button"
+          class="ink-btn accent-btn"
+          popovertarget="voice-panel"
+          id="btn-open-voice"
+        >
+          VOICE VAULT
+        </button>
+        <button
+          type="button"
+          class="ink-btn"
+          command="show-modal"
+          commandfor="settings-dialog"
+          aria-label="Open Settings"
+        >
+          SETTINGS
+        </button>
+      </div>
+    </header>
+
+    <!-- 5-SECOND VANISHING ATTITUDE INTRO OVERLAY (from Sample sketch) -->
+    <aside
+      id="attitude-intro"
+      class="attitude-vignette"
+      aria-label="Reader welcome vignette"
+    >
+      <div class="vignette-frame">
+        <div class="vignette-silhouette" aria-hidden="true">
+          <svg viewBox="0 0 220 240" width="220" height="240">
+            <path d="M90 22 C60 22 44 50 48 82 C34 95 28 130 34 175 L10 236 L142 236 L132 162 L198 128 L190 108 L132 126 C135 92 130 62 118 40 Z" fill="#070709" stroke="#ff3b1d" stroke-width="3"/>
+            <circle cx="82" cy="64" r="6" fill="#facc15"/>
+            <circle cx="104" cy="62" r="6" fill="#facc15"/>
+            <path d="M68 88 Q92 104 114 84" fill="none" stroke="#f4f1ea" stroke-width="4" stroke-linecap="square"/>
+            <!-- Pointing hand at viewer -->
+            <polygon points="184,104 218,108 214,124 180,126" fill="#facc15" stroke="#000" stroke-width="3"/>
+          </svg>
+        </div>
+        <div class="vignette-bubbles">
+          <p class="comic-balloon skew-left">"HEY FELLOW READER..."</p>
+          <p class="comic-balloon skew-right" id="vignette-book-count">
+            "YOU HAVE 3 ISSUES. SHOW OFF?"
+          </p>
+          <div class="vignette-meta">
+            <span id="vignette-countdown">VANISHES IN 5s</span>
+            <button type="button" class="ink-btn small-btn" id="btn-dismiss-intro">SKIP</button>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <main id="app-main" class="zine-main">
+      <!-- HOME VIEW (CATALOG + FLIP-WHEEL HERO + TAPED COVERS + LIT WINDOW) -->
+      <section id="view-home" class="view-section" data-view="home">
+        <div class="editorial-hero">
+          <div class="hero-left">
+            <div class="kicker-row">
+              <span class="stamp-tag">OFF-THE-GRID EDITION</span>
+              <button type="button" class="text-cmd" id="btn-replay-intro">REPLAY INTRO</button>
+            </div>
+            <h1 id="heading-home" tabindex="-1" class="display-headline">
+              WELCOME TO THE
+              <span class="drum-window" aria-live="polite">
+                <span class="drum-reel" id="drum-reel">
+                  <span>COMIC</span>
+                  <span>TOONS</span>
+                  <span>MANGA</span>
+                  <span>MANHUA</span>
+                  <span>CARTOON</span>
+                </span>
+              </span>
+              WORLD
+            </h1>
+            <p class="editorial-dek">
+              No sterile boxes. 2D connected-component panel cuts, character &amp; bubble detection,
+              in-page highlighted word streams (20–50 ms), and user-derived emotion voice playback —
+              zero AI voice.
+            </p>
+            <div class="hero-cta-row">
+              <label class="ink-btn vermilion-fill upload-label">
+                <input type="file" id="home-file-input" multiple hidden />
+                + IMPORT ISSUE (22 FORMATS)
+              </label>
+              <button type="button" class="ink-btn yellow-fill" id="btn-launch-demo">
+                READ FEATURED ISSUE →
+              </button>
+              <button type="button" class="ink-btn" popovertarget="voice-panel">
+                RECORD / LOAD VOICE
+              </button>
+            </div>
+            <p class="mono-status" id="import-status" aria-live="polite"></p>
+          </div>
+
+          <div class="hero-right">
+            <!-- Lit apartment window that brightens over time spent on the website -->
+            <div class="window-ambience" id="window-ambience" title="Window lights brighten as you stay and read">
+              <div class="window-header">
+                <span>STUDIO WINDOW</span>
+                <span id="site-time-counter">00:00</span>
+              </div>
+              <div class="window-grid" aria-hidden="true">
+                <span class="pane"></span><span class="pane"></span>
+                <span class="pane"></span><span class="pane"></span>
+                <span class="pane"></span><span class="pane"></span>
+              </div>
+              <span class="window-caption" id="window-glow-label">NIGHT SHIFT: 18% LIT</span>
+            </div>
+
+            <!-- Taped floating comic covers (Comic Verse reference) -->
+            <div class="taped-stack" id="taped-preview-stack"></div>
+          </div>
+        </div>
+
+        <div class="drop-strip" id="home-drop-zone" tabindex="0" aria-label="Drop comic files here">
+          <div class="drop-strip-title">DROP ANY ARCHIVE OR PAGE HERE</div>
+          <div id="format-pills" class="format-strip"></div>
+        </div>
+
+        <section class="catalog-section">
+          <div class="catalog-banner">
+            <h2 class="mega-title">CATALOG</h2>
+            <p class="catalog-sub">
+              Click any cover to jump straight into panel-to-panel guided flow, or inspect its issue summary.
+            </p>
+          </div>
+          <div id="home-featured-grid" class="zine-grid"></div>
+        </section>
+      </section>
+
+      <!-- LIBRARY / CATALOG VIEW -->
+      <section id="view-library" class="view-section" data-view="library" hidden>
+        <div class="catalog-banner">
+          <div>
+            <h1 id="heading-library" tabindex="-1" class="mega-title">CATALOG</h1>
+            <p class="catalog-sub">LOADED ISSUES, NEW RELEASES, FAVORITES &amp; PRIVATE CLOUD SYNC</p>
+          </div>
+          <div class="tab-strip" role="group" aria-label="Library filter">
+            <button type="button" class="ink-btn is-active" data-lib-filter="all">ALL ITEMS</button>
+            <button type="button" class="ink-btn" data-lib-filter="new">NEW RELEASES</button>
+            <button type="button" class="ink-btn" data-lib-filter="fav">FAVORITES</button>
+          </div>
+        </div>
+
+        <div id="library-grid" class="zine-grid"></div>
+
+        <section class="source-links-panel" aria-labelledby="heading-source-links">
+          <div class="panel-head-row">
+            <div>
+              <h2 id="heading-source-links">SOURCE REFERENCES</h2>
+              <p class="mono-muted">Save external publisher / comic URLs synced to Supabase `source_links`.</p>
+            </div>
+          </div>
+          <form id="source-links-form" class="source-links-form">
+            <input type="text" id="source-link-label" placeholder="ISSUE / SERIES LABEL" required />
+            <input type="url" id="source-link-url" placeholder="https://publisher.example/issue-1" required />
+            <button type="submit" class="ink-btn vermilion-fill">SAVE LINK</button>
+          </form>
+          <ul id="source-links-list" class="source-links-list"></ul>
+        </section>
+      </section>
+
+      <!-- READER OUTPUT VIEW -->
+      <section id="view-reader" class="view-section reader-shell" data-view="reader" hidden>
+        <div class="reader-bar">
+          <div class="reader-id">
+            <h1 id="heading-reader" tabindex="-1" class="reader-title">READER</h1>
+            <span class="stamp-tag" id="reader-format-badge">CBZ</span>
+            <span class="stamp-tag" id="reader-direction-badge">LTR</span>
+            <span class="stamp-tag yellow" id="reader-splash-badge" hidden>SPLASH PAGE</span>
+          </div>
+
+          <div class="reader-controls">
+            <label class="ctrl-box">
+              <span>LANG</span>
+              <select id="reader-lang-select"></select>
+            </label>
+            <label class="ctrl-box">
+              <span>BUBBLE</span>
+              <select id="reader-bubble-mode">
+                <option value="dynamic">DYNAMIC (20–50ms)</option>
+                <option value="static">STATIC</option>
+              </select>
+            </label>
+            <label class="ctrl-box">
+              <span>TONE</span>
+              <select id="reader-tonal-filter">
+                <option value="full">FULL COLOUR</option>
+                <option value="noir">NOIR / SIN CITY</option>
+                <option value="screentone">MANGA SCREENTONE</option>
+                <option value="ligne-claire">LIGNE CLAIRE</option>
+              </select>
+            </label>
+            <label class="ctrl-check">
+              <input type="checkbox" id="toggle-vision-boxes" checked />
+              <span>SHOW BOXES</span>
+            </label>
+            <button type="button" class="ink-btn small-btn" id="btn-toggle-overview">FULL PAGE</button>
+            <button type="button" class="ink-btn small-btn" id="btn-prev-panel">← PREV</button>
+            <span id="panel-counter" class="mono-counter">PANEL 1 / 1</span>
+            <button type="button" class="ink-btn vermilion-fill small-btn" id="btn-next-panel">NEXT →</button>
+          </div>
+        </div>
+
+        <div class="reader-desk">
+          <div class="stage-viewport" id="stage-viewport">
+            <div class="stage-canvas" id="stage-canvas" data-tonal="full">
+              <img id="reader-page-image" alt="Active comic page" hidden />
+              <div id="reader-html-surface" class="html-surface" hidden></div>
+              <div id="panel-overlay-layer" class="overlay-layer" aria-hidden="true"></div>
+              <div id="character-overlay-layer" class="overlay-layer" aria-hidden="true"></div>
+              <!-- Highlighted in-page bubbles directly on the comic canvas! -->
+              <div id="bubble-overlay-layer" class="bubble-overlay-layer" aria-live="polite"></div>
+            </div>
+          </div>
+
+          <aside class="inspector-dock" aria-label="Context window, detected bubbles and user voice controls">
+            <div class="dock-tabs" role="tablist" aria-label="Reader context panels">
+              <button
+                type="button"
+                role="tab"
+                aria-selected="true"
+                class="ink-btn small-btn is-active"
+                id="btn-dock-tab-context"
+                data-dock-tab="context"
+              >
+                CONTEXT
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected="false"
+                class="ink-btn small-btn"
+                id="btn-dock-tab-bubbles"
+                data-dock-tab="bubbles"
+              >
+                BUBBLES &amp; VOICE
+              </button>
+              <button type="button" class="ink-btn yellow-fill small-btn" id="btn-speak-panel">PLAY USER VOICE</button>
+            </div>
+
+            <div id="dock-pane-context" class="dock-pane">
+              <section class="context-card">
+                <span class="stamp-tag">COMIC OVERVIEW</span>
+                <p id="context-comic-summary" class="mono-muted"></p>
+              </section>
+              <section class="context-card">
+                <span class="stamp-tag yellow">ACTIVE PANEL CONTEXT</span>
+                <p id="context-panel-summary"></p>
+                <div id="context-character-dialogues" class="dialogue-map"></div>
+              </section>
+            </div>
+
+            <div id="dock-pane-bubbles" class="dock-pane" hidden>
+              <div class="dock-btns">
+                <button type="button" class="ink-btn small-btn" id="btn-pause-bubbles">PAUSE</button>
+                <button type="button" class="ink-btn small-btn" id="btn-reveal-bubbles">ALL</button>
+              </div>
+              <div class="emotion-coverage-box" id="emotion-coverage-box"></div>
+              <div id="bubble-feed" class="bubble-feed"></div>
+            </div>
+
+            <div class="gutter-meta" id="gutter-meta"></div>
+          </aside>
+        </div>
+
+        <div class="reader-footer-bar">
+          <button type="button" class="ink-btn small-btn" id="btn-prev-page">← PREV PAGE</button>
+          <span id="page-counter" class="mono-counter">PAGE 1 / 1</span>
+          <button type="button" class="ink-btn small-btn" id="btn-next-page">NEXT PAGE →</button>
+        </div>
+      </section>
+
+      <!-- PRO COMIC & MANGA CRAFT STUDIO VIEW -->
+      <section id="view-studio" class="view-section" data-view="studio" hidden>
+        <div class="catalog-banner">
+          <div>
+            <h1 id="heading-studio" tabindex="-1" class="mega-title">CRAFT STUDIO</h1>
+            <p class="catalog-sub">
+              VISUAL GRAMMAR, NARRATIVE GRAMMAR &amp; EXPERIMENTAL COMIC CHECKLIST
+            </p>
+          </div>
+          <div class="mastery-score">
+            <span class="stamp-tag yellow" id="craft-progress-badge">0 / 65 EXPLORED</span>
+            <button type="button" class="ink-btn small-btn" id="btn-reset-craft">RESET</button>
+          </div>
+        </div>
+        <div id="craft-studio-grid" class="craft-grid"></div>
+      </section>
+
+      <!-- ML & ARCHITECTURE LOGS VIEW -->
+      <section id="view-updates" class="view-section" data-view="updates" hidden>
+        <div class="catalog-banner">
+          <div>
+            <h1 id="heading-updates" tabindex="-1" class="mega-title">ML &amp; LOGS</h1>
+            <p class="catalog-sub">TRANSFER-LEARNING PIPELINE + RUNTIME DIAGNOSTICS</p>
+          </div>
+        </div>
+        <div class="ml-grid">
+          <article class="zine-card">
+            <span class="stamp-tag vermilion">TRANSFER LEARNING VISION</span>
+            <h2>Panel, Character &amp; Bubble Detector</h2>
+            <p>
+              Uses pretrained MobileNetV3-FPN (when <code>torchvision</code> is available) or our fast
+              depthwise-separable FPN transfer head in <code>ml/model.py</code> across 7 classes:
+              <code>panel</code>, <code>character</code>, <code>dialogue_bubble</code>,
+              <code>thought_bubble</code>, <code>emotional_bubble</code>, <code>sfx</code>.
+            </p>
+            <pre class="code-box">python -m ml.train --epochs 4 --samples 80
+uvicorn ml.server:app --port 8000</pre>
+          </article>
+          <article class="zine-card">
+            <span class="stamp-tag yellow">NO AI VOICE</span>
+            <h2>Derived User Emotion Sample Engine</h2>
+            <p>
+              Records or imports your real voice once per emotion (<code>sad</code>, <code>happy</code>,
+              <code>angry</code>, <code>intense</code>, <code>naughty</code>, <code>whisper</code>).
+              Strips background noise in O(S), extracts pitch &amp; cadence terminology, and slices/reuses
+              your own voice across every comic.
+            </p>
+          </article>
+          <article class="zine-card">
+            <span class="stamp-tag">PROCESS ③</span>
+            <h2>Tone &amp; Emotion Classifier</h2>
+            <p>
+              Trained transfer head in <code>ml/emotion_classifier.py</code> structures text containers into
+              sound effects, emotional bubbles, dialogue bubbles, and thought bubbles alongside emotion &amp; tone.
+            </p>
+          </article>
+        </div>
+      </section>
+    </main>
+
+    <!-- TORN PAPER EDGE + CRINKLED INK FOOTER (Comic Verse reference) -->
+    <footer class="zine-footer">
+      <div class="torn-edge" aria-hidden="true">
+        <svg viewBox="0 0 1440 48" preserveAspectRatio="none">
+          <path d="M0,48 L0,18 L48,28 L96,10 L152,32 L210,12 L268,29 L330,8 L392,31 L450,14 L512,34 L575,9 L638,27 L700,11 L760,33 L820,14 L885,30 L945,7 L1010,29 L1075,13 L1135,34 L1200,10 L1265,28 L1328,12 L1390,30 L1440,16 L1440,48 Z" fill="#060608"/>
+        </svg>
+      </div>
+      <div class="footer-crinkle">
+        <div class="footer-meta-row">
+          <div>
+            <strong>PANEL FLOW // STUDIO READER</strong>
+            <p class="mono-muted">CBZ · CBR · CBT · CB7 · PDF · EPUB · MOBI · AZW3 · KFX · HTML · AVIF · WEBP</p>
+          </div>
+          <div class="footer-links">
+            <button type="button" class="text-cmd" data-route="home">HOME</button>
+            <button type="button" class="text-cmd" data-route="library">CATALOG</button>
+            <button type="button" class="text-cmd" data-route="reader">READER</button>
+            <button type="button" class="text-cmd" data-route="studio">CRAFT STUDIO</button>
+          </div>
+        </div>
+        <div class="footer-wordmark" aria-hidden="true">PANEL FLOW</div>
+      </div>
+    </footer>
+
+    <!-- PROFILE MODAL DIALOG -->
+    <dialog id="profile-dialog" closedby="any" aria-labelledby="profile-dialog-title">
+      <div class="dialog-header">
+        <h1 id="profile-dialog-title">READER PROFILE &amp; AUTH</h1>
+        <button type="button" class="ink-btn small-btn" commandfor="profile-dialog" command="close" aria-label="Close Profile">✕</button>
+      </div>
+      <form id="profile-form" class="dialog-body">
+        <div class="profile-summary">
+          <span class="avatar-stamp large" id="modal-avatar">LR</span>
+          <div>
+            <strong id="modal-user-name">Lead Reader</strong>
+            <p class="mono-muted" id="modal-user-email">reader@panelflow.local</p>
+            <span class="stamp-tag" id="modal-auth-provider">Provider: demo</span>
+          </div>
+        </div>
+        <label class="field">
+          <span>Display Name</span>
+          <input type="text" id="input-profile-name" autocomplete="name" />
+        </label>
+        <label class="field">
+          <span>Email</span>
+          <input type="email" id="input-profile-email" autocomplete="email" />
+        </label>
+        <p class="mono-muted" id="auth-error-msg" aria-live="polite"></p>
+        <div class="dialog-actions">
+          <button type="button" class="ink-btn" id="btn-sign-out">SIGN OUT</button>
+          <button type="submit" class="ink-btn vermilion-fill" id="btn-profile-submit" autofocus>SAVE / CONNECT</button>
+        </div>
+      </form>
+    </dialog>
+
+    <!-- SETTINGS MODAL DIALOG -->
+    <dialog id="settings-dialog" closedby="any" aria-labelledby="settings-dialog-title">
+      <div class="dialog-header">
+        <h1 id="settings-dialog-title">READER SETTINGS</h1>
+        <button type="button" class="ink-btn small-btn" commandfor="settings-dialog" command="close" aria-label="Close Settings">✕</button>
+      </div>
+      <div class="dialog-body">
+        <fieldset class="field">
+          <legend>Color Theme</legend>
+          <div class="segmented" id="theme-segmented">
+            <button type="button" class="ink-btn small-btn" data-theme-choice="system" id="theme-system-btn">System</button>
+            <button type="button" class="ink-btn small-btn" data-theme-choice="light">Light</button>
+            <button type="button" class="ink-btn small-btn" data-theme-choice="dark">Dark</button>
+          </div>
+        </fieldset>
+
+        <label class="field">
+          <span>Reading Direction Override</span>
+          <select id="setting-direction">
+            <option value="auto">Auto-detect per Book</option>
+            <option value="ltr">Comic (Left → Right)</option>
+            <option value="rtl">Manga (Right → Left)</option>
+            <option value="vertical">Manhua (Top → Bottom)</option>
+          </select>
+        </label>
+
+        <label class="field">
+          <span>Word Bubble Loading Mode</span>
+          <select id="setting-bubble-mode">
+            <option value="dynamic">Dynamic (Word-by-Word inside Highlighted Bubble)</option>
+            <option value="static">Static (Instant Full Text)</option>
+          </select>
+        </label>
+
+        <label class="field">
+          <span>Dynamic Word Gap: <strong id="word-delay-label">35 ms</strong></span>
+          <input type="range" id="setting-word-delay" min="20" max="50" step="5" value="35" />
+        </label>
+
+        <label class="checkbox-row">
+          <input type="checkbox" id="setting-typing-sfx" checked />
+          <span>Play subtle typing SFX on word reveal</span>
+        </label>
+
+        <label class="checkbox-row">
+          <input type="checkbox" id="setting-voice-narration" />
+          <span>Auto-play derived user emotion sample per panel</span>
+        </label>
+
+        <label class="checkbox-row">
+          <input type="checkbox" id="setting-flow-animations" checked />
+          <span>Minimal panel-to-panel flow animations</span>
+        </label>
+      </div>
+    </dialog>
+
+    <!-- BOOK SUMMARY MODAL DIALOG -->
+    <dialog id="summary-dialog" closedby="any" aria-labelledby="summary-dialog-title">
+      <div class="dialog-header">
+        <h1 id="summary-dialog-title">ISSUE DOSSIER</h1>
+        <button type="button" class="ink-btn small-btn" commandfor="summary-dialog" command="close" aria-label="Close Summary">✕</button>
+      </div>
+      <div class="dialog-body" id="summary-dialog-body"></div>
+    </dialog>
+
+    <!-- NON-MODAL VOICE SELECTION & EMOTION BANK (NO AI VOICE) -->
+    <dialog id="voice-panel" popover="manual" class="voice-drawer" aria-labelledby="voice-panel-title">
+      <div class="dialog-header">
+        <h2 id="voice-panel-title">USER VOICE BANK (NO AI VOICE)</h2>
+        <button type="button" class="ink-btn small-btn" popovertarget="voice-panel" popovertargetaction="hide" aria-label="Close Voice Panel">✕</button>
+      </div>
+      <div class="dialog-body">
+        <p class="mono-muted">
+          Record or upload <strong>ONE multi-emotion paragraph</strong> (or a single word/sentence):
+          Model 2 auto-slices emotions and converts your own voice across comics (no AI voice).
+        </p>
+        <blockquote class="code-box" style="white-space:normal;">
+          Guided Paragraph: "[HAPPY] Haha, we finally made it! [SAD] Wait... why is nobody answering? [ANGRY] No! Stay back right now!! [WHISPER] Shh... footsteps ahead."
+        </blockquote>
+
+        <form id="voice-upload-form" class="voice-form">
+          <label class="field">
+            <span>Character Tag</span>
+            <input type="text" id="voice-character-tag" value="Protagonist" required />
+          </label>
+          <label class="field">
+            <span>Sample Mode / Emotion Tag</span>
+            <select id="voice-emotion-tag">
+              <option value="paragraph">AUTO-PARAGRAPH (Multi-Emotion Single Sample)</option>
+              <option value="sad">sad</option>
+              <option value="happy">happy</option>
+              <option value="angry">angry</option>
+              <option value="intense">intense</option>
+              <option value="naughty">naughty</option>
+              <option value="whisper">whisper</option>
+              <option value="neutral">neutral</option>
+            </select>
+          </label>
+          <div class="mic-row">
+            <button type="button" class="ink-btn yellow-fill" id="btn-record-mic">● RECORD MIC</button>
+            <span class="mono-muted" id="mic-record-status">Ready</span>
+          </div>
+          <label class="field">
+            <span>Or Upload Audio File (WAV, MP3, OGG, FLAC, M4A, WebM)</span>
+            <input type="file" id="voice-file-input" accept="audio/*" />
+          </label>
+          <button type="submit" class="ink-btn vermilion-fill">PRE-PROCESS &amp; CACHE EMOTION SAMPLE</button>
+        </form>
+
+        <div id="voice-profiles-list" class="voice-list"></div>
+      </div>
+    </dialog>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
